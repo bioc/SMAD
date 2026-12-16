@@ -13,7 +13,7 @@
 #' @references Hart, G. Traver, Insuk Lee, and Edward M. Marcotte. 
 #' 'A high-accuracy consensus map of yeast protein complexes reveals modular 
 #' nature of gene essentiality.' BMC bioinformatics 8.1 (2007): 236.
-#' \url{https://doi.org/10.1186/1471-2105-8-236}
+#' \doi{10.1186/1471-2105-8-236}
 
 #' @importFrom dplyr group_by
 #' @importFrom dplyr summarise
@@ -74,7 +74,7 @@ Hart <- function(datInput) {
                 sPrt <- 
                     sort(prt)
                 ps <-
-                    RcppAlgos::comboGeneral(sPrt, 2, nThreads = 1)
+                    .pairs2(sPrt)
                 return(paste(ps[, 1], ps[, 2], sep = "~"))
             }else{
                 return(NA)
@@ -92,8 +92,9 @@ Hart <- function(datInput) {
         left_join(., tnA, by = "InteractorA") %>% 
         left_join(., tnB, by = "InteractorB") %>% 
         mutate(`totTn` = sum(tnInteractor$Tn)) %>% 
-        mutate(`Hart` = -phyper(`Freq`, `TnA`, `totTn` - `TnB`, 
-                                `TnB`, lower.tail = FALSE, log.p = TRUE)) %>% 
-        filter(!is.infinite(`Hart`))
+        ## Hart et al. (2007): P(X >= k) with X ~ Hypergeometric(N, n, m),
+        ## i.e. n = TnA "white" balls, N - n "black" balls, m = TnB draws.
+        mutate(`Hart` = -phyper(`Freq` - 1, `TnA`, `totTn` - `TnA`, 
+                                `TnB`, lower.tail = FALSE, log.p = TRUE))
     return(scorePPI)
 }

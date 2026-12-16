@@ -9,9 +9,14 @@ PE(datInput, rBait = 0.37, cntPseudo = 1)
 \arguments{
 \item{datInput}{data.frame with columns: idRun, idBait, idPrey}
 
-\item{rBait}{probability a true interaction is detected (default 0.37)}
+\item{rBait}{probability that a true interaction is preserved and
+detected in a purification, r (default 0.37). Collins et
+al. (2007) estimated r for each dataset from a
+high-confidence reference set and obtained 0.265-0.62.}
 
-\item{cntPseudo}{pseudocount for prey frequency estimation (default 1)}
+\item{cntPseudo}{pseudocounts added per prey when estimating its
+nonspecific frequency (default 1). Collins et al. (2007)
+used 5-20, tuned against a reference set.}
 }
 \value{
 data.frame with columns: PPI, InteractorA, InteractorB, BP, PB,
@@ -30,9 +35,10 @@ datScore <- PE(TestDatInput)
 head(datScore)
 }
 \references{
-Collins, S.R., et al. "Toward a comprehensive autophagy
-            protein-protein interaction network."
-            Molecular systems biology 3.1 (2007): 88.
+Collins, S.R., et al. "Toward a comprehensive atlas of the
+            physical interactome of Saccharomyces cerevisiae."
+            Molecular & Cellular Proteomics 6.3 (2007): 439-450.
+            \doi{10.1074/mcp.M600381-MCP200}
 }
 \author{
 Qingzhou Zhang, \email{zqzneptune@hotmail.com}

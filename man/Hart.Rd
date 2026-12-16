@@ -28,7 +28,7 @@ head(datScore)
 Hart, G. Traver, Insuk Lee, and Edward M. Marcotte. 
 'A high-accuracy consensus map of yeast protein complexes reveals modular 
 nature of gene essentiality.' BMC bioinformatics 8.1 (2007): 236.
-\url{https://doi.org/10.1186/1471-2105-8-236}
+\doi{10.1186/1471-2105-8-236}
 }
 \author{
 Qingzhou Zhang, \email{zqzneptune@hotmail.com}

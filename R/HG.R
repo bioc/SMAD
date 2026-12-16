@@ -17,15 +17,15 @@
 #' @author Qingzhou Zhang, \email{zqzneptune@hotmail.com}
 #' @references Guruharsha, K. G., et al. 'A protein complex network of 
 #' Drosophila melanogaster.' Cell 147.3 (2011): 690-703.
-#' \url{https://doi.org/10.1016/j.cell.2011.08.047}
+#' \doi{10.1016/j.cell.2011.08.047}
 #' @references Hart, G. Traver, Insuk Lee, and Edward M. Marcotte. 
 #' 'A high-accuracy consensus map of yeast protein complexes reveals modular 
 #' nature of gene essentiality.' BMC bioinformatics 8.1 (2007): 236.
-#' \url{https://doi.org/10.1186/1471-2105-8-236}
+#' \doi{10.1186/1471-2105-8-236}
 #' @references Zybailov, Boris, et al. 'Statistical analysis of membrane 
 #' proteome expression changes in Saccharomyces c erevisiae.' Journal of 
 #' proteome research 5.9 (2006): 2339-2347.
-#' \url{https://doi.org/10.1021/pr060161n}
+#' \doi{10.1021/pr060161n}
 
 #' @importFrom dplyr group_by
 #' @importFrom dplyr summarise
@@ -79,15 +79,14 @@ HG <- function(datInput) {
     g <- t(g)
     colnames(g) <- d$idPrey
     pps <- 
-        RcppAlgos::comboGeneral(colnames(g), 2, nThreads = 1)
+        .pairs2(colnames(g))
     PPN <- .GetPPN(g)
     CppPPN <- PPN[lower.tri(PPN, diag = FALSE)]
-    datPPI <- data.frame(cbind(pps[CppPPN != 0, ], 
-                                CppPPN[CppPPN != 0]), stringsAsFactors = FALSE)
-    colnames(datPPI) <- 
-        c("InteractorA", "InteractorB", "ppiTN")
-    datPPI$ppiTN <- 
-        as.numeric(datPPI$ppiTN)
+    keep <- CppPPN != 0
+    datPPI <- data.frame(`InteractorA` = pps[keep, 1],
+                         `InteractorB` = pps[keep, 2],
+                         `ppiTN` = CppPPN[keep],
+                         stringsAsFactors = FALSE)
     tnInteractorA <- 
         datPPI[, c("InteractorA", "ppiTN")]
     colnames(tnInteractorA) <- 
@@ -114,7 +113,8 @@ HG <- function(datInput) {
         left_join(., sumMinTnInteractorB, by = "InteractorB") %>% 
         mutate(`PPI` = paste(`InteractorA`, `InteractorB`, sep = "~")) %>% 
         mutate(`NMinTn` = sum(tnProtein$minTn)/2) %>% 
-        mutate(`HG` = -phyper(`ppiTN`, `tnA`, `NMinTn` - `tnB`, 
+        ## P(X >= k) with X ~ Hypergeometric(N, n, m), as in Hart et al. (2007)
+        mutate(`HG` = -phyper(`ppiTN` - 1, `tnA`, `NMinTn` - `tnA`, 
                                 `tnB`, lower.tail = FALSE, log.p = TRUE))
     return(scorePPI)
 }
