@@ -1,7 +1,7 @@
 Type: Package
 Package: SMAD
 Title: Statistical Modelling of AP-MS Data (SMAD)
-Version: 1.31.0
+Version: 1.31.1
 Authors@R: 
     person("Qingzhou", "Zhang", , "zqzneptune@hotmail.com", role = c("aut", "cre"),
            comment = c(ORCID = "0000-0001-9540-2624"))
@@ -32,6 +32,7 @@ LinkingTo:
     Rcpp
 VignetteBuilder: 
     knitr
-biocViews: MassSpectrometry, Proteomics, Software
+biocViews: MassSpectrometry, Proteomics, Software, Network
 Encoding: UTF-8
-RoxygenNote: 7.3.3
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.1

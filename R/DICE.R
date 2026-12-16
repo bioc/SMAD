@@ -13,7 +13,7 @@
 #' @references Bing Zhang et al., From pull-down data to protein interaction 
 #' networks and complexes with biological relevance, Bioinformatics, 
 #' Volume 24, Issue 7, 1 April 2008, Pages 979–986, 
-#' \url{https://doi.org/10.1093/bioinformatics/btn036}
+#' \doi{10.1093/bioinformatics/btn036}
 
 #' @importFrom tidyr spread
 #' @importFrom magrittr %>%
@@ -53,16 +53,14 @@ DICE <- function(datInput) {
     datDice <-
         .GetDICE(t(g))
     pps <- 
-        RcppAlgos::comboGeneral(d$idPrey, 2, nThreads = 1)
+        .pairs2(d$idPrey)
     ppDice <- 
         datDice[lower.tri(datDice, diag = FALSE)]
     datPPI <- 
-        data.frame(cbind(pps, ppDice), 
+        data.frame(`InteractorA` = pps[, 1],
+                   `InteractorB` = pps[, 2],
+                   `DICE` = ppDice,
                    stringsAsFactors = FALSE)
-    colnames(datPPI) <-
-        c("InteractorA", "InteractorB", "DICE")
-    datPPI$DICE <-
-        as.numeric(datPPI$DICE)
     datPPI[, "PPI"] <-
         paste(datPPI$InteractorA, datPPI$InteractorB, sep = "~")
     return(datPPI)

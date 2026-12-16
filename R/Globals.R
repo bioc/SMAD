@@ -57,7 +57,10 @@ if (getRversion() >= "2.15.1") {
       "InteractorB",
       "TnA",
       "TnB",
-      "minTn"
+      "minTn",
+      "tsc",
+      "nRun",
+      "scoreWD"
     )
   )
 }

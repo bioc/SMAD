@@ -8,23 +8,32 @@ export(PE)
 import(Rcpp)
 importFrom(Rcpp,evalCpp)
 importFrom(RcppAlgos,comboGeneral)
-importFrom(data.table,CJ)
-importFrom(data.table,as.data.table)
-importFrom(data.table,setDT)
-importFrom(data.table,setnames)
-importFrom(data.table,uniqueN)
-importFrom(dplyr,bind_rows)
-importFrom(dplyr,filter)
-importFrom(dplyr,group_by)
-importFrom(dplyr,left_join)
-importFrom(dplyr,mutate)
-importFrom(dplyr,n)
-importFrom(dplyr,summarise)
+importFrom(data.table,
+  CJ,
+  as.data.table,
+  setDT,
+  setnames,
+  setorder,
+  uniqueN
+)
+importFrom(dplyr,
+  bind_rows,
+  filter,
+  group_by,
+  left_join,
+  mutate,
+  n,
+  summarise
+)
 importFrom(magrittr,"%>%")
-importFrom(stats,phyper)
-importFrom(stats,quantile)
-importFrom(stats,setNames)
-importFrom(tidyr,separate)
-importFrom(tidyr,spread)
+importFrom(stats,
+  phyper,
+  quantile,
+  setNames
+)
+importFrom(tidyr,
+  separate,
+  spread
+)
 importFrom(utils,unstack)
 useDynLib(SMAD)

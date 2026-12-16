@@ -28,7 +28,7 @@ head(datScore)
 Bing Zhang et al., From pull-down data to protein interaction 
 networks and complexes with biological relevance, Bioinformatics, 
 Volume 24, Issue 7, 1 April 2008, Pages 979–986, 
-\url{https://doi.org/10.1093/bioinformatics/btn036}
+\doi{10.1093/bioinformatics/btn036}
 }
 \author{
 Qingzhou Zhang, \email{zqzneptune@hotmail.com}

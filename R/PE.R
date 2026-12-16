@@ -5,15 +5,21 @@
 #'
 #' @title PE
 #' @param datInput  data.frame with columns: idRun, idBait, idPrey
-#' @param rBait     probability a true interaction is detected (default 0.37)
-#' @param cntPseudo pseudocount for prey frequency estimation (default 1)
+#' @param rBait     probability that a true interaction is preserved and
+#'                  detected in a purification, r (default 0.37). Collins et
+#'                  al. (2007) estimated r for each dataset from a
+#'                  high-confidence reference set and obtained 0.265-0.62.
+#' @param cntPseudo pseudocounts added per prey when estimating its
+#'                  nonspecific frequency (default 1). Collins et al. (2007)
+#'                  used 5-20, tuned against a reference set.
 #' @return data.frame with columns: PPI, InteractorA, InteractorB, BP, PB,
 #'         spokeBP, spokePB, matrixPP, PE
 #'
 #' @author Qingzhou Zhang, \email{zqzneptune@hotmail.com}
-#' @references Collins, S.R., et al. "Toward a comprehensive autophagy
-#'             protein-protein interaction network."
-#'             Molecular systems biology 3.1 (2007): 88.
+#' @references Collins, S.R., et al. "Toward a comprehensive atlas of the
+#'             physical interactome of Saccharomyces cerevisiae."
+#'             Molecular & Cellular Proteomics 6.3 (2007): 439-450.
+#'             \doi{10.1074/mcp.M600381-MCP200}
 #'
 #' @importFrom data.table as.data.table
 #' @importFrom data.table setDT
@@ -58,6 +64,18 @@ PE <- function(datInput, rBait = 0.37, cntPseudo = 1) {
     for (col in cols) {
         if (!col %in% names(out)) out[[col]] <- NA_real_
     }
+
+    # A bait that never pulled down the other protein gives Eq. 7 evidence,
+    # log10(1 - r) per run, also when that protein was never seen as a prey
+    # (it is then missing from the bait x prey space above).
+    nRunBait <- spoke$cntBait$cntBait
+    names(nRunBait) <- spoke$cntBait$idBait
+    log1mr <- log10(1 - rBait)
+    fill <- is.na(out$spokeBP) & out$InteractorA %in% names(nRunBait)
+    out$spokeBP[fill] <- nRunBait[out$InteractorA[fill]] * log1mr
+    fill <- is.na(out$spokePB) & out$InteractorB %in% names(nRunBait)
+    out$spokePB[fill] <- nRunBait[out$InteractorB[fill]] * log1mr
+
     out$PE <- rowSums(out[, cols], na.rm = TRUE)
     out
 }
@@ -104,7 +122,7 @@ PE <- function(datInput, rBait = 0.37, cntPseudo = 1) {
         if (length(preys) < 2) {
             return(character(0))
         }
-        combos <- RcppAlgos::comboGeneral(sort(preys), 2, nThreads = 1)
+        combos <- .pairs2(sort(preys))
         paste(combos[, 1], combos[, 2], sep = "~")
     })
 
@@ -141,12 +159,7 @@ PE <- function(datInput, rBait = 0.37, cntPseudo = 1) {
     data.table::setDT(dt)
     log1mr <- log10(1 - rBait)
 
-    # Number of times each bait was used
-    nBait <- dt[, .N, by = idBait] # N = number of runs per bait
-    data.table::setnames(nBait, "N", "cntBait")
-
-    # Actually: cntBait = number of distinct runs per bait
-    # (datInput rows already correspond to individual bait-prey observations)
+    # Number of distinct runs per bait (n_i^bait)
     cntBait_dt <- unique(dt[, .(idRun, idBait)])[, .N, by = idBait]
     data.table::setnames(cntBait_dt, "N", "cntBait")
 
@@ -180,14 +193,12 @@ PE <- function(datInput, rBait = 0.37, cntPseudo = 1) {
     # nonBP runs = total bait runs − runs where prey was observed (Eq. 7 contribution)
     spacePk[, finalS := sSum + (cntBait - cntBP) * log1mr]
 
-    # Return as BP and PB keyed tables
+    # Both tables are keyed bait:prey. The output's BP column (A:B) picks up
+    # S_AB, with A as bait; its PB column (B:A) picks up S_BA, with B as bait.
     spokeBP <- spacePk[, .(BP, spokeBP = finalS)]
     spokePB <- spacePk[, .(PB = BP, spokePB = finalS)]
-    # Rename PB column: swap direction
-    spacePk[, PB := paste(idPrey, idBait, sep = ":")]
-    spokePB <- spacePk[, .(PB, spokePB = finalS)]
 
-    list(spokeBP = spokeBP, spokePB = spokePB)
+    list(spokeBP = spokeBP, spokePB = spokePB, cntBait = cntBait_dt)
 }
 
 # ── Matrix (prey-prey) scores (Eq. 10-12) ────────────────────────────────────
